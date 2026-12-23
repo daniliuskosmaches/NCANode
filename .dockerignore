@@ -1,0 +1,11 @@
+.git
+.gradle
+.idea
+build/**
+!build/libs/
+!build/libs/*.jar
+cache
+lib/SDK
+keys
+*.md
+script.js

@@ -2,6 +2,7 @@ package kz.ncanode.integration
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import kz.ncanode.common.IntegrationSpecification
+import kz.ncanode.configuration.DefaultKeyConfiguration
 import kz.ncanode.controller.Pkcs12Controller
 import kz.ncanode.dto.request.Pkcs12InfoRequest
 import kz.ncanode.dto.request.SignerRequest
@@ -11,6 +12,9 @@ import kz.ncanode.service.CertificateService
 import kz.ncanode.wrapper.KalkanWrapper
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.util.ReflectionTestUtils
+
+import java.nio.file.Files
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class Pkcs12IntegrationTest extends IntegrationSpecification {
@@ -24,6 +28,9 @@ class Pkcs12IntegrationTest extends IntegrationSpecification {
 
     @Autowired
     KalkanWrapper kalkanWrapper
+
+    @Autowired
+    DefaultKeyConfiguration defaultKeyConfiguration
 
     def setup() {
         configureMockMvc(new Pkcs12Controller(certificateService, kalkanWrapper))
@@ -70,5 +77,31 @@ class Pkcs12IntegrationTest extends IntegrationSpecification {
         response != null
         response.getAliases().size() == 1
         response.getAliases().get(0).get(0) == 'e3fe35adda3b45cbea3a3f1ed48f263dc55c556e'
+    }
+
+    def "pkcs12 info and aliases use the default key when keys are omitted"() {
+        given:
+        def oldPath = defaultKeyConfiguration.defaultKeyPath
+        def oldPassword = defaultKeyConfiguration.defaultKeyPassword
+        def keyFile = Files.createTempFile('default-key', '.p12')
+        Files.write(keyFile, KEY_INDIVIDUAL_VALID_SIGN_2004.decodeBase64())
+        ReflectionTestUtils.setField(defaultKeyConfiguration, 'defaultKeyPath', keyFile.toString())
+        ReflectionTestUtils.setField(defaultKeyConfiguration, 'defaultKeyPassword', KEY_INDIVIDUAL_VALID_SIGN_2004_PASSWORD)
+
+        when:
+        def info = doPostQuery(URI_INFO, body, 200, VerificationResponse)
+        def aliases = doPostQuery(URI_ALIASES, body, 200, Pkcs12AliasesResponse)
+
+        then:
+        info.signers.size() == 1
+        aliases.aliases.get(0).get(0) == 'e3fe35adda3b45cbea3a3f1ed48f263dc55c556e'
+
+        cleanup:
+        ReflectionTestUtils.setField(defaultKeyConfiguration, 'defaultKeyPath', oldPath)
+        ReflectionTestUtils.setField(defaultKeyConfiguration, 'defaultKeyPassword', oldPassword)
+        Files.deleteIfExists(keyFile)
+
+        where:
+        body << ['{}', '{"keys": []}']
     }
 }

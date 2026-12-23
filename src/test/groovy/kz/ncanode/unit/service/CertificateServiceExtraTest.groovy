@@ -13,6 +13,7 @@ import kz.ncanode.exception.ServerException
 import kz.ncanode.service.CaService
 import kz.ncanode.service.CertificateService
 import kz.ncanode.service.CrlService
+import kz.ncanode.service.KeyFallBackService
 import kz.ncanode.service.OcspService
 import kz.ncanode.wrapper.CertificateWrapper
 import kz.ncanode.wrapper.KalkanWrapper
@@ -27,13 +28,16 @@ class CertificateServiceExtraTest extends Specification implements WithTestData 
     @Autowired
     KalkanWrapper kalkanWrapper
 
+    @Autowired
+    KeyFallBackService keyFallBackService
+
     CrlService crlService = Mock()
     OcspService ocspService = Mock()
     CaService caService = Mock()
     CertificateService service
 
     def setup() {
-        service = new CertificateService(crlService, ocspService, caService, kalkanWrapper)
+        service = new CertificateService(crlService, ocspService, caService, kalkanWrapper, keyFallBackService)
     }
 
     private CertificateWrapper signer2015() {

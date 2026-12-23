@@ -118,7 +118,6 @@ components:
         signers:
           items:
             $ref: "#/components/schemas/SignerRequest"
-          minItems: 1
           type: "array"
         tsaPolicy:
           enum:
@@ -287,12 +286,10 @@ components:
           minLength: 1
           type: "string"
         key:
-          minLength: 1
           type: "string"
         keyAlias:
           type: "string"
         password:
-          minLength: 1
           type: "string"
       type: "object"
     JwsVerifyRequest:
@@ -366,12 +363,10 @@ components:
         jwt:
           $ref: "#/components/schemas/JwtRequest"
         key:
-          minLength: 1
           type: "string"
         keyAlias:
           type: "string"
         password:
-          minLength: 1
           type: "string"
       required:
       - "jwt"
@@ -448,7 +443,6 @@ components:
         signers:
           items:
             $ref: "#/components/schemas/PdfSigner"
-          minItems: 1
           type: "array"
         tsaPolicy:
           enum:
@@ -578,7 +572,6 @@ components:
         keys:
           items:
             $ref: "#/components/schemas/SignerRequest"
-          minItems: 1
           type: "array"
         revocationCheck:
           items:
@@ -636,12 +629,10 @@ components:
     SignerRequest:
       properties:
         key:
-          minLength: 1
           type: "string"
         keyAlias:
           type: "string"
         password:
-          minLength: 1
           type: "string"
         referenceUri:
           type: "string"
@@ -710,12 +701,10 @@ components:
     WsseSignRequest:
       properties:
         key:
-          minLength: 1
           type: "string"
         keyAlias:
           type: "string"
         password:
-          minLength: 1
           type: "string"
         trimXml:
           type: "boolean"
@@ -747,7 +736,6 @@ components:
         signers:
           items:
             $ref: "#/components/schemas/SignerRequest"
-          minItems: 1
           type: "array"
         trimXml:
           type: "boolean"
@@ -1166,6 +1154,35 @@ paths:
             schema:
               $ref: "#/components/schemas/XmlSignRequest"
         required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/XmlSignResponse"
+          description: "OK"
+      tags:
+      - "XML"
+  /xml/sign-file:
+    post:
+      operationId: "signXmlFile"
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                file:
+                  format: "binary"
+                  type: "string"
+                password:
+                  type: "string"
+                xml:
+                  type: "string"
+              required:
+              - "file"
+              - "password"
+              - "xml"
+              type: "object"
       responses:
         "200":
           content:

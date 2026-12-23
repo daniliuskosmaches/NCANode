@@ -5,7 +5,6 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.jackson.Jacksonized;
 
-import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 @Jacksonized
@@ -13,6 +12,6 @@ import java.util.List;
 @Data
 @SuperBuilder
 public class Pkcs12InfoRequest extends VerifyRequest {
-    @NotEmpty
+    /** Если не задано — используется дефолтный ЭЦП (NCANODE_KEY_PATH). */
     private List<SignerRequest> keys;
 }
